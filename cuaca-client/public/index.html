@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cuaca Client</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
+    form { display: flex; gap: 8px; }
+    input { flex: 1; padding: 10px; font-size: 16px; }
+    button { padding: 10px 16px; font-size: 16px; cursor: pointer; }
+    .card { margin-top: 24px; padding: 16px; border: 1px solid #ccc; border-radius: 8px; }
+    .error { color: #b00020; }
+    dl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; }
+    dt { color: #555; }
+    dd { margin: 0; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Cuaca Client</h1>
+  <form id="form">
+    <input id="city" placeholder="Nama kota, mis. Jakarta" required />
+    <button type="submit">Cari</button>
+  </form>
+  <div id="result"></div>
+
+  <script>
+    const form = document.getElementById("form");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const city = document.getElementById("city").value.trim();
+      result.innerHTML = "<p>Memuat...</p>";
+      try {
+        const res = await fetch("/api/weather?city=" + encodeURIComponent(city));
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || "Terjadi kesalahan");
+        result.innerHTML =
+          '<div class="card"><h2></h2><dl>' +
+          "<dt>Suhu</dt><dd>" + d.suhu + " °C</dd>" +
+          "<dt>Terasa seperti</dt><dd>" + d.terasa + " °C</dd>" +
+          "<dt>Kelembapan</dt><dd>" + d.kelembapan + "%</dd>" +
+          "<dt>Kondisi</dt><dd></dd>" +
+          "<dt>Angin</dt><dd>" + d.angin + " m/s</dd>" +
+          "</dl></div>";
+        result.querySelector("h2").textContent = d.kota + ", " + d.negara;
+        result.querySelectorAll("dd")[3].textContent = d.kondisi;
+      } catch (err) {
+        result.innerHTML = '<p class="error"></p>';
+        result.querySelector(".error").textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>

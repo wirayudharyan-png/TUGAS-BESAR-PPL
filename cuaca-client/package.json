@@ -1,0 +1,21 @@
+{
+  "name": "cuaca-client",
+  "version": "1.0.0",
+  "description": "REST Client sederhana untuk menampilkan data cuaca dari OpenWeatherMap (Tugas Besar Praktikum)",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "lint": "eslint ."
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0"
+  },
+  "license": "MIT"
+}

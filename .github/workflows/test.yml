@@ -1,1 +1,69 @@
 
+name: CI - Lint & Test
+
+# Trigger saat push dan Pull Request ke branch main
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Lint & Test (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [20.x, 22.x]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      # ------------------------------------------------------------
+      # Satu step = satu test case, sehingga di tab Actions terlihat
+      # jelas test mana yang lulus (centang hijau) atau gagal (silang merah)
+      # ------------------------------------------------------------
+      - name: "TC-01 - File exist"
+        run: node --test --test-name-pattern="TC-01"
+
+      - name: "TC-02 - Valid syntax"
+        run: node --test --test-name-pattern="TC-02"
+
+      - name: "TC-03 - API Key tidak boleh kosong"
+        run: node --test --test-name-pattern="TC-03"
+
+      - name: "TC-04 - Valid JSON response"
+        run: node --test --test-name-pattern="TC-04"
+
+      - name: "TC-05 - Response code harus 200"
+        run: node --test --test-name-pattern="TC-05"
+
+      - name: "TC-06 - Kota tidak ditemukan (404)"
+        run: node --test --test-name-pattern="TC-06"
+
+      - name: "TC-07 - Validasi input URL"
+        run: node --test --test-name-pattern="TC-07"
+
+      - name: "Validasi GitHub Secret API Key tersedia"
+        run: |
+          if [ -z "$OPENWEATHER_API_KEY" ]; then
+            echo "::error::Secret OPENWEATHER_API_KEY belum diatur"
+            exit 1
+          fi
+          echo "Secret OPENWEATHER_API_KEY tersedia"
+        env:
+          # API Key diambil dari GitHub Secret, tidak ditulis di kode
+          OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
